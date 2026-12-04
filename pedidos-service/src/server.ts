@@ -1,12 +1,13 @@
-import dotenv from "dotenv";
-dotenv.config();
+import "dotenv/config";
 
 import express, { Request, Response, NextFunction } from "express";
 import pedidosRoutes from "./routes/pedidos.routes.js";
+import { correlationMiddleware } from "./middlewares/correlation.middleware.js";
 import { AppError } from "./errors/app.error.js";
 
 const app = express();
 app.use(express.json());
+app.use(correlationMiddleware);
 
 const PORT = process.env.PORT || 3000;
 const SERVICE_NAME = "PEDIDOS";

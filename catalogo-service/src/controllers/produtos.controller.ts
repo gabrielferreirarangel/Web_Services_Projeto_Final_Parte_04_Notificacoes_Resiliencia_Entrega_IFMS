@@ -35,9 +35,20 @@ export const produtosController = {
     try {
       const id = Number(req.params.id);
       const { quantidade } = req.body || {};
-      const resultado = await produtosService.reservar(id, quantidade);
+      const resultado = await produtosService.reservar(
+        id,
+        quantidade,
+        req.correlationId || "",
+        () => Boolean(res.destroyed || req.destroyed || req.socket?.destroyed)
+      );
+      if (res.destroyed || req.destroyed || req.socket?.destroyed) {
+        return;
+      }
       res.status(200).json(resultado);
     } catch (error) {
+      if (res.destroyed || req.destroyed || req.socket?.destroyed) {
+        return;
+      }
       next(error);
     }
   }

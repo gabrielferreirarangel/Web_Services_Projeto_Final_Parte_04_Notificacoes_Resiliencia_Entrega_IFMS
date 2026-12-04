@@ -20,6 +20,7 @@ export const pedidosRepository = {
     precoUnitario: number;
     total: number;
     status?: string;
+    notificacaoStatus?: string;
   }) {
     return prisma.pedido.create({
       data: {
@@ -28,8 +29,17 @@ export const pedidosRepository = {
         clienteEmail: data.clienteEmail,
         precoUnitario: data.precoUnitario,
         total: data.total,
-        status: data.status || "CONFIRMADO"
+        status: data.status || "CONFIRMADO",
+        notificacaoStatus: data.notificacaoStatus || "pendente"
       }
+    });
+  },
+
+  // Atualiza o status de notificação do pedido
+  atualizarNotificacaoStatus(id: number, notificacaoStatus: string) {
+    return prisma.pedido.update({
+      where: { id },
+      data: { notificacaoStatus }
     });
   }
 };

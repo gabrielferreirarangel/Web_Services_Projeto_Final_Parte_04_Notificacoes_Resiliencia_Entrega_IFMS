@@ -27,3 +27,11 @@ export interface ApiError {
   mensagem: string;
   codigo?: string;
 }
+
+declare global {
+  namespace Express {
+    interface Request {
+      correlationId?: string;
+    }
+  }
+}

@@ -8,12 +8,13 @@ datasource db {
 }
 
 model Pedido {
-  id            Int      @id @default(autoincrement())
-  produtoId     Int
-  quantidade    Int
-  clienteEmail  String
-  precoUnitario Decimal  @db.Decimal(10, 2)
-  total         Decimal  @db.Decimal(10, 2)
-  status        String   @default("CONFIRMADO")
-  criadoEm      DateTime @default(now())
+  id                Int      @id @default(autoincrement())
+  produtoId         Int
+  quantidade        Int
+  clienteEmail      String
+  precoUnitario     Decimal  @db.Decimal(10, 2)
+  total             Decimal  @db.Decimal(10, 2)
+  status            String   @default("CONFIRMADO")
+  notificacaoStatus String   @default("pendente")
+  criadoEm          DateTime @default(now())
 }

@@ -6,6 +6,7 @@ export interface Pedido {
   precoUnitario: number;
   total: number;
   status: string;
+  notificacaoStatus: string;
   criadoEm?: Date | string;
 }
 
@@ -25,4 +26,12 @@ export interface CriarPedidoInput {
 export interface ApiError {
   mensagem: string;
   codigo?: string;
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      correlationId?: string;
+    }
+  }
 }

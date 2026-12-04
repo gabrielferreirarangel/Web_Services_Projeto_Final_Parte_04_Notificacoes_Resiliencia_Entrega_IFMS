@@ -5,7 +5,7 @@ import { pedidosService } from "../services/pedidos.service.js";
 export const pedidosController = {
   async criar(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const pedido = await pedidosService.criarPedido(req.body);
+      const pedido = await pedidosService.criarPedido(req.body, req.correlationId || "");
       res.status(201).json(pedido);
     } catch (error) {
       next(error);

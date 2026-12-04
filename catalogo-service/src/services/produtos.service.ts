@@ -69,25 +69,92 @@ export const produtosService = {
   },
 
   // Reserva de estoque persistente (Fluxo obrigatório da Seção 7)
-  async reservar(id: number, quantidade: number): Promise<ReservaResponse> {
+  async reservar(
+    id: number,
+    quantidade: number,
+    correlationId = "",
+    clienteDesconectou?: () => boolean
+  ): Promise<ReservaResponse> {
+    const atrasoMs = Number(process.env.SIMULAR_ATRASO_MS || 0);
+    if (atrasoMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, atrasoMs));
+      if (clienteDesconectou?.()) {
+        console.log(
+          JSON.stringify({
+            service: "catalogo",
+            correlationId,
+            action: "reservar_estoque",
+            produtoId: id,
+            quantidade,
+            status: "cancelado_timeout"
+          })
+        );
+        throw new AppError("Requisição cancelada pelo cliente", 408, "TIMEOUT_CLIENTE");
+      }
+    }
+
     // 1. Validar se a quantidade é positiva e inteira
     if (typeof quantidade !== "number" || !Number.isInteger(quantidade) || quantidade <= 0) {
+      console.log(
+        JSON.stringify({
+          service: "catalogo",
+          correlationId,
+          action: "reservar_estoque",
+          produtoId: id,
+          quantidade,
+          status: "erro",
+          motivo: "Dados inválidos"
+        })
+      );
       throw new AppError("Dados inválidos", 400, "DADOS_INVALIDOS");
     }
 
     // 2. Buscar o produto no banco de dados
     const produto = await produtosRepository.buscarPorId(id);
     if (!produto) {
+      console.log(
+        JSON.stringify({
+          service: "catalogo",
+          correlationId,
+          action: "reservar_estoque",
+          produtoId: id,
+          quantidade,
+          status: "erro",
+          motivo: "Produto não encontrado"
+        })
+      );
       throw new AppError("Produto não encontrado", 404, "PRODUTO_NAO_ENCONTRADO");
     }
 
     // 3. Comparar estoque disponível com a quantidade solicitada
     if (produto.estoque < quantidade) {
+      console.log(
+        JSON.stringify({
+          service: "catalogo",
+          correlationId,
+          action: "reservar_estoque",
+          produtoId: id,
+          quantidade,
+          status: "erro",
+          motivo: "Estoque insuficiente"
+        })
+      );
       throw new AppError("Estoque insuficiente", 409, "ESTOQUE_INSUFICIENTE");
     }
 
     // 4. Atualizar o estoque persistido no banco de dados
     const atualizado = await produtosRepository.decrementarEstoque(id, quantidade);
+
+    console.log(
+      JSON.stringify({
+        service: "catalogo",
+        correlationId,
+        action: "reservar_estoque",
+        produtoId: id,
+        quantidade,
+        status: "sucesso"
+      })
+    );
 
     // 5. Devolver o contrato REST da Parte 2
     return {
