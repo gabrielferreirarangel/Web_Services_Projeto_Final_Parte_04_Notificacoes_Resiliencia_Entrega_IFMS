@@ -90,6 +90,7 @@ Abra três terminais na raiz do projeto, respeitando a ordem abaixo (iniciar Cat
 cd catalogo-service
 yarn install
 yarn prisma migrate dev
+yarn prisma generate
 yarn seed
 yarn dev
 ```
@@ -99,6 +100,7 @@ yarn dev
 cd notificacoes-service
 yarn install
 yarn prisma migrate dev
+yarn prisma generate
 yarn dev
 ```
 
@@ -107,6 +109,7 @@ yarn dev
 cd pedidos-service
 yarn install
 yarn prisma migrate dev
+yarn prisma generate
 yarn dev
 ```
 

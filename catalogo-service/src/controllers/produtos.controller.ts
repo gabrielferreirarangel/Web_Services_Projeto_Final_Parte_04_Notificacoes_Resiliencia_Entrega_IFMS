@@ -32,6 +32,13 @@ export const produtosController = {
   },
 
   async reservar(req: Request, res: Response, next: NextFunction) {
+    let clienteCancelou = false;
+    res.on("close", () => {
+      if (!res.writableEnded) {
+        clienteCancelou = true;
+      }
+    });
+
     try {
       const id = Number(req.params.id);
       const { quantidade } = req.body || {};
@@ -39,14 +46,14 @@ export const produtosController = {
         id,
         quantidade,
         req.correlationId || "",
-        () => Boolean(res.destroyed || req.destroyed || req.socket?.destroyed)
+        () => clienteCancelou
       );
-      if (res.destroyed || req.destroyed || req.socket?.destroyed) {
+      if (clienteCancelou) {
         return;
       }
       res.status(200).json(resultado);
     } catch (error) {
-      if (res.destroyed || req.destroyed || req.socket?.destroyed) {
+      if (clienteCancelou) {
         return;
       }
       next(error);
